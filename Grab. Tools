@@ -1,0 +1,109 @@
+-- GrabTools Script
+
+-- Konfigurasi
+local grabRange = 10
+local grabSpeed = 10
+
+-- Fungsi untuk mengambil objek
+local function grabObject(object)
+    if object then
+        local humanoidRootPart = game.Players.LocalPlayer.Character.HumanoidRootPart
+        local objectPosition = object.Position
+        local playerPosition = humanoidRootPart.Position
+        local distance = (objectPosition - playerPosition).Magnitude
+        
+        if distance <= grabRange then
+            local bodyPosition = Instance.new("BodyPosition")
+            bodyPosition.Parent = object
+            bodyPosition.Position = humanoidRootPart.Position + humanoidRootPart.CFrame.LookVector * 3
+            bodyPosition.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+            
+            local bodyVelocity = Instance.new("BodyVelocity")
+            bodyVelocity.Parent = object
+            bodyVelocity.Velocity = (humanoidRootPart.CFrame.LookVector * grabSpeed)
+            
+            wait(1)
+            bodyPosition:Destroy()
+            bodyVelocity:Destroy()
+        else
+            print("Objek terlalu jauh!")
+        end
+    else
+        print("Tidak ada objek yang dipilih!")
+    end
+end
+
+-- Fungsi untuk mendeteksi objek yang dipilih
+local function getSelectedObject()
+    local mouse = game.Players.LocalPlayer:GetMouse()
+    local target = mouse.Target
+    return target
+end
+
+-- GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = game.StarterGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0.3, 0, 0.2, 0)
+frame.Position = UDim2.new(0.35, 0, 0.4, 0)
+frame.BackgroundColor3 = Color3.new(1, 1, 1)
+frame.Parent = screenGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0.2, 0)
+title.Text = "GrabTools"
+title.FontSize = Enum.FontSize.Size24
+title.Parent = frame
+
+local grabButton = Instance.new("TextButton")
+grabButton.Size = UDim2.new(0.8, 0, 0.2, 0)
+grabButton.Position = UDim2.new(0.1, 0, 0.3, 0)
+grabButton.Text = "Aktifkan Grab"
+grabButton.Parent = frame
+
+local grabRangeBox = Instance.new("TextBox")
+grabRangeBox.Size = UDim2.new(0.8, 0, 0.1, 0)
+grabRangeBox.Position = UDim2.new(0.1, 0, 0.5, 0)
+grabRangeBox.Text = "10"
+grabRangeBox.PlaceholderText = "Jarak Grab"
+grabRangeBox.Parent = frame
+
+local grabSpeedBox = Instance.new("TextBox")
+grabSpeedBox.Size = UDim2.new(0.8, 0, 0.1, 0)
+grabSpeedBox.Position = UDim2.new(0.1, 0, 0.7, 0)
+grabSpeedBox.Text = "10"
+grabSpeedBox.PlaceholderText = "Kecepatan Grab"
+grabSpeedBox.Parent = frame
+
+-- Variabel untuk mengaktifkan dan menonaktifkan grab
+local grabEnabled = false
+
+-- Fungsi untuk mengaktifkan dan menonaktifkan grab
+grabButton.MouseButton1Click:Connect(function()
+    if not grabEnabled then
+        grabEnabled = true
+        grabButton.Text = "Nonaktifkan Grab"
+    else
+        grabEnabled = false
+        grabButton.Text = "Aktifkan Grab"
+    end
+end)
+
+-- Fungsi untuk mengubah jarak grab
+grabRangeBox:GetPropertyChangedSignal("Text"):Connect(function()
+    grabRange = tonumber(grabRangeBox.Text) or 10
+end)
+
+-- Fungsi untuk mengubah kecepatan grab
+grabSpeedBox:GetPropertyChangedSignal("Text"):Connect(function()
+    grabSpeed = tonumber(grabSpeedBox.Text) or 10
+end)
+
+-- Fungsi untuk mengambil objek
+game:GetService("UserInputService").InputBegan:Connect(function(input)
+    if grabEnabled and input.KeyCode == Enum.KeyCode.E then
+        local object = getSelectedObject()
+        grabObject(object)
+    end
+end)
